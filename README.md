@@ -1,4 +1,3 @@
-
 # Depressive Symptoms and Obesity-Related Measures Among Adults in NHANES 2021–2023
 
 ## Dataset and Subset
@@ -19,7 +18,7 @@ Blood pressure is considered a secondary health outcome.
 
 - **Target population:** Adults aged 20 years and older in the U.S. civilian noninstitutionalized population.
 - **Unit of observation:** Individual NHANES participant.
-- **Identifier:** SEQN.
+- **Identifier:** `SEQN`.
 - **Study design:** Cross-sectional observational survey.
 
 Each row in the analytical dataset represents one participant.
@@ -62,7 +61,6 @@ NHANES uses a complex multistage probability sampling design. The project uses t
 ## Phase 1 Scope
 
 Data source identification, sample construction, data quality assessment, missingness analysis, frequency tables, descriptive statistics, exploratory visualizations, descriptive group comparisons, and weighted versus unweighted obesity prevalence.
-
 
 ## Phase 2 Scope — Probability and Probability Distributions
 
@@ -141,3 +139,118 @@ The weighted and unweighted comparison is descriptive. Appropriate population-le
 - Reproducible probability-analysis code.
 - Final tables and visualizations.
 - Git tag: `phase-2`
+
+## Phase 3 Scope — Sampling, Estimation, and Statistical Inference
+
+Phase 3 extends the descriptive and probability analyses by applying statistical estimation and hypothesis testing while accounting for the complex sampling design of NHANES. The main inferential analyses focus on BMI, waist circumference, depressive symptom groups, and obesity prevalence across age groups.
+
+### Analytical Sample and Variable Construction
+
+The Phase 3 analysis uses adults aged 20 years and older with positive MEC examination weights. The analytical sample contains 6,064 participants before outcome-specific missing-value exclusions.
+
+The main variables are defined as follows:
+
+- **BMI (`BMXBMI`):** Continuous quantitative outcome.
+- **Waist circumference (`BMXWAIST`):** Continuous quantitative outcome, measured in centimeters.
+- **PHQ-9 total score (`PHQ9`):** Sum of the nine PHQ-9 questionnaire items, provided all nine items have valid responses.
+- **PHQ-9 group (`PHQ9_GROUP`):** Participants are classified into two groups: PHQ-9 below 10 and PHQ-9 equal to or above 10.
+- **Obesity (`OBESE`):** A binary indicator defined as BMI greater than or equal to 30 kg/m².
+- **Age group (`AGE_GROUP`):** Three categories: 20–39, 40–59, and 60 years or older.
+
+The number of observations varies across analyses because of missing values in the corresponding variables. In particular, analyses involving PHQ-9 are restricted to participants with valid responses to all nine questionnaire items.
+
+### Survey Design and Estimation
+
+NHANES uses a stratified, multistage cluster sampling design. The Phase 3 analyses account for this design using:
+
+- MEC examination weights: `WTMEC2YR`
+- Strata: `SDMVSTRA`
+- Primary sampling units: `SDMVPSU`
+
+Taylor series linearization is used for design-based standard error estimation, confidence intervals, and statistical tests.
+
+The main population quantities estimated include:
+
+1. Mean BMI among adults aged 20 years and older.
+2. Mean waist circumference among adults aged 20 years and older.
+3. Differences in mean BMI between PHQ-9 groups.
+4. Differences in mean waist circumference between PHQ-9 groups.
+5. Obesity prevalence across age groups.
+
+### Population Mean Estimation and Confidence Intervals
+
+Weighted estimates of mean BMI and mean waist circumference are calculated for the target population. Their standard errors and 95% confidence intervals are obtained using the complex survey design.
+
+The estimates are interpreted as population-level quantities rather than simple unweighted sample averages.
+
+### Comparison of PHQ-9 Groups
+
+Participants are divided into two groups based on their PHQ-9 scores:
+
+- **Below 10:** PHQ-9 total score below 10.
+- **10 or above:** PHQ-9 total score equal to or above 10.
+
+The weighted mean BMI and waist circumference are estimated separately for each group.
+
+The differences in population means are evaluated using design-adjusted two-group tests. The analyses report:
+
+- Group-specific weighted means.
+- Difference between group means.
+- Design-adjusted standard error.
+- 95% confidence interval for the difference.
+- Test statistic and p-value.
+
+The null hypothesis for each comparison is that the population mean is equal between the two PHQ-9 groups. The alternative hypothesis is that the population means differ.
+
+The two comparisons are treated as a family of related tests, and the Holm procedure is used to account for multiple testing.
+
+### Comparison Across Age Groups
+
+Age-related differences are examined using three age groups: 20–39, 40–59, and 60 years or older.
+
+The analysis includes:
+
+1. Descriptive comparison of BMI across age groups.
+2. A survey-adjusted omnibus comparison of mean BMI across the three groups.
+3. Pairwise comparisons to identify which age groups differ.
+4. Estimation of obesity prevalence within each age group.
+5. A survey-adjusted omnibus comparison of obesity prevalence across age groups.
+6. Pairwise comparisons of obesity prevalence.
+
+The omnibus comparisons use survey-adjusted Gaussian models and Wald F tests. Pairwise comparisons are interpreted separately from the overall test, and the Holm procedure is applied to account for multiple pairwise testing.
+
+The analysis distinguishes statistical significance from the magnitude of the observed differences.
+
+### Bootstrap Analysis
+
+A Bootstrap procedure is used to examine the sampling variability of obesity prevalence among adults aged 20–39.
+
+Because NHANES uses a stratified cluster sampling design, the Rao–Wu rescaled bootstrap is used to resample primary sampling units within strata.
+
+The Bootstrap distribution is used to:
+
+- Examine the sample-to-sample variability of the estimated prevalence.
+- Calculate the Bootstrap standard error.
+- Construct a percentile Bootstrap confidence interval.
+- Compare the Bootstrap interval with the Taylor linearization confidence interval.
+
+The Bootstrap procedure provides a resampling-based comparison with the standard design-based estimation method. It does not correct for measurement error or nonresponse bias.
+
+### Phase 3 Analytical Limitations
+
+1. The cross-sectional design does not establish temporal order or causality.
+2. PHQ-9 analyses are restricted to participants with valid responses to all nine questionnaire items.
+3. Complete-case analyses may be affected by differences between participants with and without valid observations.
+4. The PHQ-9 threshold of 10 is a screening classification and does not represent a clinical diagnosis.
+5. Statistical significance does not necessarily imply practical or clinical importance.
+6. Pairwise confidence intervals are pointwise intervals and are not necessarily simultaneous confidence intervals.
+7. The Bootstrap procedure accounts for the stratified cluster sampling structure but does not eliminate potential nonresponse or measurement biases.
+8. The results should be interpreted as associations and population estimates, not causal effects.
+
+### Phase 3 Deliverables
+
+- `reports/phase3.pdf`
+- Phase 3 analytical notebook and reproducible inference code.
+- Final estimation and hypothesis-testing tables.
+- Final visualizations, including the BMI histogram, BMI boxplot by age group, and Bootstrap distribution histogram.
+- Git tag: `phase-3`
